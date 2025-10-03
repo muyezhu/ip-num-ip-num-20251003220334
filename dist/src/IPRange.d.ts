@@ -278,6 +278,13 @@ export declare class IPv4CidrRange extends AbstractIPRange<IPv4, IPv4Prefix> {
      */
     contains(otherRange: IPv4CidrRange): boolean;
     /**
+     * Indicates if the given IPv4 is contained within this IPv4 range
+     *
+     * @param {IPv4} ip the IPv4 address to check
+     * @returns {boolean} true if the IPv4 is contained within this range. False otherwise.
+     */
+    contains(ip: IPv4): boolean;
+    /**
      * Indicate if the given range is a container range.
      *
      * By container range, it means all the IP number in this current range can be found within the given range.
@@ -414,6 +421,13 @@ export declare class IPv6CidrRange extends AbstractIPRange<IPv6, IPv6Prefix> {
      * @returns {boolean} true if the other Ipv6 range is a subset. False otherwise.
      */
     contains(otherRange: IPv6CidrRange): boolean;
+    /**
+     * Indicates if the given IPv6 is contained within this IPv6 range
+     *
+     * @param {IPv6} ip the IPv6 address to check
+     * @returns {boolean} true if the IPv6 is contained within this range. False otherwise.
+     */
+    contains(ip: IPv6): boolean;
     /**
      * Indicate if the given range is a container range.
      *

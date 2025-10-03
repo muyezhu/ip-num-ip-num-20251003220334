@@ -176,7 +176,11 @@ class RangedSet {
         let otherLast = otherRange.getLast();
         return (thisLast.isGreaterThan(otherFirst) && thisLast.isLessThanOrEquals(otherLast) && thisFirst.isLessThan(otherFirst)
             ||
-                otherLast.isGreaterThan(thisFirst) && otherLast.isLessThanOrEquals(thisLast) && otherFirst.isLessThan(thisFirst));
+                otherLast.isGreaterThan(thisFirst) && otherLast.isLessThanOrEquals(thisLast) && otherFirst.isLessThan(thisFirst)
+            ||
+                this.contains(otherRange)
+            ||
+                otherRange.contains(this));
     }
     /**
      * Check if this range can be converted to a CIDR range.
@@ -232,6 +236,12 @@ class RangedSet {
         if (this.isEquals(otherRange)) {
             return new RangedSet(otherRange.getFirst(), otherRange.getLast());
         }
+        if (this.contains(otherRange)) {
+            return new RangedSet(this.getFirst(), this.getLast());
+        }
+        else if (otherRange.contains(this)) {
+            return new RangedSet(otherRange.getFirst(), otherRange.getLast());
+        }
         if (this.isOverlapping(otherRange)) {
             if (this.getFirst().isLessThan(otherRange.getFirst())) {
                 return new RangedSet(this.getFirst(), otherRange.getLast());
@@ -239,12 +249,6 @@ class RangedSet {
             else {
                 return new RangedSet(otherRange.getFirst(), this.getLast());
             }
-        }
-        if (this.contains(otherRange)) {
-            return new RangedSet(this.getFirst(), this.getLast());
-        }
-        else if (otherRange.contains(this)) {
-            return new RangedSet(otherRange.getFirst(), otherRange.getLast());
         }
         throw new Error("Ranges do not overlap nor are equal");
     }
@@ -534,16 +538,13 @@ class IPv4CidrRange extends AbstractIPRange {
     isConsecutive(otherRange) {
         return super.isConsecutive(otherRange);
     }
-    /**
-     * Indicates if the given IPv4 range is a subset.
-     *
-     * By a subset range, it means all the values of the given range are contained by this IPv4 range
-     *
-     * @param {IPv4CidrRange} otherRange the other IPv4 range
-     * @returns {boolean} true if the other Ipv4 range is a subset. False otherwise.
-     */
-    contains(otherRange) {
-        return super.contains(otherRange);
+    contains(ipOrRange) {
+        if (ipOrRange instanceof IPNumber_1.IPv4) {
+            const first = this.getFirst();
+            const last = this.getLast();
+            return first.isLessThanOrEquals(ipOrRange) && last.isGreaterThanOrEquals(ipOrRange);
+        }
+        return super.contains(ipOrRange);
     }
     /**
      * Indicate if the given range is a container range.
@@ -769,16 +770,13 @@ class IPv6CidrRange extends AbstractIPRange {
     isConsecutive(otherRange) {
         return super.isConsecutive(otherRange);
     }
-    /**
-     * Indicates if the given IPv6 range is a subset.
-     *
-     * By a subset range, it means all the values of the given range are contained by this IPv6 range
-     *
-     * @param {IPv6CidrRange} otherRange the other IPv6 range
-     * @returns {boolean} true if the other Ipv6 range is a subset. False otherwise.
-     */
-    contains(otherRange) {
-        return super.contains(otherRange);
+    contains(ipOrRange) {
+        if (ipOrRange instanceof IPNumber_1.IPv6) {
+            const first = this.getFirst();
+            const last = this.getLast();
+            return first.isLessThanOrEquals(ipOrRange) && last.isGreaterThanOrEquals(ipOrRange);
+        }
+        return super.contains(ipOrRange);
     }
     /**
      * Indicate if the given range is a container range.

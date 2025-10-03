@@ -255,5 +255,39 @@ describe('IPv6CidrRange: ', () => {
     });
     it('should return the previous adjacent range', () => {
       expect(IPv6CidrRange.fromCidr("c000:0:0:2:0:0:0:0/64").previousRange()).toEqual(IPv6CidrRange.fromCidr("c000:0:0:1:0:0:0:0/64"))
-    })
+    });
+
+    // Tests for GitHub issue #97 - contains method with single IPv6
+    it('should return true when checking if IPv6 is within the range', () => {
+        const ip = new IPv6('fd5e:ea3a:c90e:753f:d625:ccff:feb3:80a4');
+        const range = IPv6CidrRange.fromCidr('fd5e:ea00::/24');
+        expect(range.contains(ip)).toBe(true);
+    });
+
+    it('should return false when checking if IPv6 is outside the range', () => {
+        const ip = new IPv6('fd5e:eb00::1');
+        const range = IPv6CidrRange.fromCidr('fd5e:ea00::/24');
+        expect(range.contains(ip)).toBe(false);
+    });
+
+    it('should return true when IPv6 is the first address in the range', () => {
+        const range = IPv6CidrRange.fromCidr('2001:db8::/32');
+        const firstIp = range.getFirst();
+        expect(range.contains(firstIp)).toBe(true);
+    });
+
+    it('should return true when IPv6 is the last address in the range', () => {
+        const range = IPv6CidrRange.fromCidr('2001:db8::/32');
+        const lastIp = range.getLast();
+        expect(range.contains(lastIp)).toBe(true);
+    });
+
+    it('should work with single IP range (/128)', () => {
+        const singleIp = new IPv6('2001:db8::1');
+        const range = IPv6CidrRange.fromCidr('2001:db8::1/128');
+        expect(range.contains(singleIp)).toBe(true);
+        
+        const differentIp = new IPv6('2001:db8::2');
+        expect(range.contains(differentIp)).toBe(false);
+    });
 });
