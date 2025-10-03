@@ -87,27 +87,57 @@ export let collapseIPv6Number = (ipv6String:string):string => {
         ipv6String = ipv6String.split("/")[0]
     }
 
-    let isValid = Validator.IPV6_PATTERN.test(ipv6String);
+    // By expanding, we get a uniform 8-part string, which is easier to work with.
+    // It also validates the string.
+    const expandedIPv6 = expandIPv6Number(ipv6String);
+    const hexadecimals = expandedIPv6.split(":");
 
-    if (!isValid) {
-        throw Error(Validator.invalidIPv6PatternMessage)
+    let bestSequenceStart = -1;
+    let bestSequenceLength = 0;
+    let currentSequenceStart = -1;
+    let currentSequenceLength = 0;
+
+    for (let i = 0; i < hexadecimals.length; i++) {
+        if (hexadecimals[i] === "0000") {
+            if (currentSequenceStart === -1) {
+                currentSequenceStart = i;
+            }
+            currentSequenceLength++;
+        } else {
+            if (currentSequenceLength > bestSequenceLength) {
+                bestSequenceStart = currentSequenceStart;
+                bestSequenceLength = currentSequenceLength;
+            }
+            currentSequenceStart = -1;
+            currentSequenceLength = 0;
+        }
     }
 
-
-    let hexadecimals: string[] = ipv6String.split(":");
-    let hexadecimalsWithoutLeadingZeros = hexadecimals.map((hexidecimal) => {
-       let withoutLeadingZero = hexidecimal.replace(/^0+/, '');
-       if (withoutLeadingZero !== '') {
-           return withoutLeadingZero;
-       } else {
-           return "0";
-       }
-
-    });
-    let contracted = hexadecimalsWithoutLeadingZeros.join(":").replace(/((^0)?(:0){2,}|(^0)(:0){1,})/, ':');
-    if (contracted.slice(-1) === ":") {
-        return `${contracted}:${prefix}`;
+    if (currentSequenceLength > bestSequenceLength) {
+        bestSequenceStart = currentSequenceStart;
+        bestSequenceLength = currentSequenceLength;
     }
-    contracted = contracted.replace(":0:", "::");
-    return `${contracted}${prefix}`;
+
+    if (bestSequenceLength <= 1) {
+        // No compression possible or needed, just strip leading zeros
+        return hexadecimals.map(h => h.replace(/^0+/, '') || '0').join(':') + prefix;
+    }
+
+    const hexadecimalsWithoutLeadingZeros = hexadecimals.map(h => h.replace(/^0+/, '') || '0');
+
+    const part1 = hexadecimalsWithoutLeadingZeros.slice(0, bestSequenceStart);
+    const part2 = hexadecimalsWithoutLeadingZeros.slice(bestSequenceStart + bestSequenceLength);
+
+    let collapsedString = part1.join(':');
+    if (part1.length > 0 && part2.length > 0) {
+        collapsedString += '::' + part2.join(':');
+    } else if (part1.length > 0) {
+        collapsedString += '::';
+    } else if (part2.length > 0) {
+        collapsedString = '::' + part2.join(':');
+    } else {
+        collapsedString = '::';
+    }
+
+    return collapsedString + prefix;
 };
