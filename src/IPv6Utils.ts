@@ -93,21 +93,61 @@ export let collapseIPv6Number = (ipv6String:string):string => {
         throw Error(Validator.invalidIPv6PatternMessage)
     }
 
+    const expanded = expandIPv6Number(ipv6String);
+    const hexadecimals: string[] = expanded.split(":");
 
-    let hexadecimals: string[] = ipv6String.split(":");
-    let hexadecimalsWithoutLeadingZeros = hexadecimals.map((hexidecimal) => {
-       let withoutLeadingZero = hexidecimal.replace(/^0+/, '');
-       if (withoutLeadingZero !== '') {
-           return withoutLeadingZero;
-       } else {
-           return "0";
-       }
-
+    const hexadecimalsWithoutLeadingZeros = hexadecimals.map((hexadecimal) => {
+        const withoutLeadingZero = hexadecimal.replace(/^0+/, '');
+        return withoutLeadingZero !== '' ? withoutLeadingZero : "0";
     });
-    let contracted = hexadecimalsWithoutLeadingZeros.join(":").replace(/((^0)?(:0){2,}|(^0)(:0){1,})/, ':');
-    if (contracted.slice(-1) === ":") {
-        return `${contracted}:${prefix}`;
+
+    let longestSequenceStart = -1;
+    let longestSequenceLength = 0;
+    let currentSequenceStart = -1;
+    let currentSequenceLength = 0;
+
+    for (let index = 0; index < hexadecimals.length; index++) {
+        if (hexadecimals[index] === "0000") {
+            if (currentSequenceStart === -1) {
+                currentSequenceStart = index;
+                currentSequenceLength = 1;
+            } else {
+                currentSequenceLength++;
+            }
+        } else {
+            if (currentSequenceStart !== -1 && currentSequenceLength > longestSequenceLength) {
+                longestSequenceStart = currentSequenceStart;
+                longestSequenceLength = currentSequenceLength;
+            }
+            currentSequenceStart = -1;
+            currentSequenceLength = 0;
+        }
     }
-    contracted = contracted.replace(":0:", "::");
+
+    if (currentSequenceStart !== -1 && currentSequenceLength > longestSequenceLength) {
+        longestSequenceStart = currentSequenceStart;
+        longestSequenceLength = currentSequenceLength;
+    }
+
+    let contracted: string;
+
+    if (longestSequenceLength >= 2) {
+        const head = hexadecimalsWithoutLeadingZeros.slice(0, longestSequenceStart);
+        const tail = hexadecimalsWithoutLeadingZeros.slice(longestSequenceStart + longestSequenceLength);
+
+        contracted = "";
+        if (head.length > 0) {
+            contracted += head.join(":");
+        }
+
+        contracted += "::";
+
+        if (tail.length > 0) {
+            contracted += tail.join(":");
+        }
+    } else {
+        contracted = hexadecimalsWithoutLeadingZeros.join(":");
+    }
+
     return `${contracted}${prefix}`;
 };
