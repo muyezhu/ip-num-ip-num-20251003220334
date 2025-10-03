@@ -246,7 +246,7 @@ export class Validator {
         let ip = cidrComponents[0];
         let range = cidrComponents[1];
 
-        if (isNaN(Number(range))) {
+        if (!Validator.isNumeric(range)) {
             return [false, [Validator.invalidIPv4CidrNotationMessage]];
         }
 
