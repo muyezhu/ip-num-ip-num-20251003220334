@@ -450,8 +450,25 @@ export abstract class AbstractIPRange<T extends AbstractIPNum, P extends IPv4Pre
         return this.toRangeSet().inside(otherRange.toRangeSet())
     }
 
-    public contains(otherRange: IPv6CidrRange | IPv4CidrRange): boolean {
-        return this.toRangeSet().contains(otherRange.toRangeSet());
+    public contains(otherRange: IPv6CidrRange | IPv4CidrRange | IPv4 | IPv6): boolean {
+        if (otherRange instanceof AbstractIPNum) { // It's an IP number
+            if (isIPv4CidrRange(this)) { // this is IPv4 range
+                return otherRange.type === IPNumType.IPv4 &&
+                    this.getFirst().isLessThanOrEquals(otherRange) &&
+                    this.getLast().isGreaterThanOrEquals(otherRange);
+            } else { // this is IPv6 range
+                return otherRange.type === IPNumType.IPv6 &&
+                    this.getFirst().isLessThanOrEquals(otherRange) &&
+                    this.getLast().isGreaterThanOrEquals(otherRange);
+            }
+        }
+
+        // It's a range
+        if (isIPv4CidrRange(this)) {
+            return otherRange instanceof IPv4CidrRange && this.toRangeSet().contains(otherRange.toRangeSet());
+        } else {
+            return otherRange instanceof IPv6CidrRange && this.toRangeSet().contains(otherRange.toRangeSet());
+        }
     }
 
     public toRangeString(): string {
@@ -635,7 +652,7 @@ export class IPv4CidrRange extends AbstractIPRange<IPv4, IPv4Prefix> {
      * @param {IPv4CidrRange} otherRange the other IPv4 range
      * @returns {boolean} true if the other Ipv4 range is a subset. False otherwise.
      */
-    public contains(otherRange: IPv4CidrRange): boolean {
+    public contains(otherRange: IPv4CidrRange | IPv4): boolean {
         return super.contains(otherRange);
     }
 
@@ -889,7 +906,7 @@ export class IPv6CidrRange extends AbstractIPRange<IPv6, IPv6Prefix> {
      * @param {IPv6CidrRange} otherRange the other IPv6 range
      * @returns {boolean} true if the other Ipv6 range is a subset. False otherwise.
      */
-    public contains(otherRange: IPv6CidrRange): boolean {
+    public contains(otherRange: IPv6CidrRange | IPv6): boolean {
         return super.contains(otherRange);
     }
 
@@ -1031,6 +1048,6 @@ let last = (range: IPv6CidrRange | IPv4CidrRange, ip: IPv6 | IPv4): IPv6 | IPv4 
     }
 }
 
-export function isIPv4CidrRange<T>(ip: IPv6CidrRange | IPv4CidrRange): ip is IPv4CidrRange {
+export function isIPv4CidrRange(ip: AbstractIPRange<any, any>): ip is IPv4CidrRange {
     return ip.bitValue.valueOf() === 32n;
 }
