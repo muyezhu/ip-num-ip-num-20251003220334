@@ -109,6 +109,14 @@ describe('IPv6CidrRange: ', () => {
         expect(firstRange.contains(containerRange)).toBe(false);
         expect(secondRange.contains(containerRange)).toBe(false);
     });
+    it('should correctly tell if a range contains an IPv6 address', () => {
+        let range = IPv6CidrRange.fromCidr("fd5e:ea00::/24");
+        let contained = new IPv6("fd5e:ea3a:c90e:753f:d625:ccff:feb3:80a4");
+        let outside = new IPv6("fd5e:eb00::");
+
+        expect(range.contains(contained)).toBe(true);
+        expect(range.contains(outside)).toBe(false);
+    });
     it('should correctly tell if a range is inside another range', () => {
         let containerRange = new IPv6CidrRange(new IPv6("2001:db8::"), new IPv6Prefix(47n));
         let firstRange = new IPv6CidrRange(new IPv6("2001:db8::"), new IPv6Prefix(48n));

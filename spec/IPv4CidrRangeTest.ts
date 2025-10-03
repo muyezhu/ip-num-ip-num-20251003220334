@@ -117,6 +117,14 @@ describe('IPv4CidrRange: ', () => {
         expect(firstRange.contains(containerRange)).toBe(false);
         expect(secondRange.contains(containerRange)).toBe(false);
     });
+    it('should correctly tell if a range contains an IPv4 address', () => {
+        let range = IPv4CidrRange.fromCidr("192.168.0.0/24");
+        let contained = new IPv4("192.168.0.42");
+        let outside = new IPv4("192.168.1.1");
+
+        expect(range.contains(contained)).toBe(true);
+        expect(range.contains(outside)).toBe(false);
+    });
     it('should correctly tell if a range is inside another range', () => {
         let containerRange = IPv4CidrRange.fromCidr("192.168.0.0/24");
         let firstRange = IPv4CidrRange.fromCidr("192.168.0.0/25");
