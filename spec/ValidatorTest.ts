@@ -53,6 +53,43 @@ describe('Validator: ', () => {
             expect(Validator.isValidIPv4CidrNotation('1.1.1.x/28')[0]).toBe(false);
             expect(Validator.isValidIPv4CidrNotation("123.234.334.0/3x")[0]).toBe(false);
         });
+
+        // Test for GitHub issue #100 - function should not crash on invalid CIDR suffix
+        it('should not crash on CIDR notation with decimal or non-numeric suffix', () => {
+            // Test case from the issue - decimal in suffix
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/.1')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/.1')[0]).toBe(false);
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/.1')[1][0]).toBe(Validator.invalidIPv4CidrNotationMessage);
+
+            // Additional test cases for various invalid suffixes
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/1.5')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/1.5')[0]).toBe(false);
+            
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/24.0')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/24.0')[0]).toBe(false);
+            
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/abc')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/abc')[0]).toBe(false);
+            
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/24a')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/24a')[0]).toBe(false);
+            
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/a24')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/a24')[0]).toBe(false);
+            
+            expect(() => Validator.isValidIPv4CidrNotation('192.168.10.0/-1')).not.toThrow();
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/-1')[0]).toBe(false);
+        });
+
+        it('should accept valid IPv4 CIDR notations', () => {
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/24')[0]).toBe(true);
+            expect(Validator.isValidIPv4CidrNotation('192.168.10.0/24')[1]).toEqual([]);
+            
+            expect(Validator.isValidIPv4CidrNotation('10.0.0.0/8')[0]).toBe(true);
+            expect(Validator.isValidIPv4CidrNotation('172.16.0.0/12')[0]).toBe(true);
+            expect(Validator.isValidIPv4CidrNotation('192.168.1.1/32')[0]).toBe(true);
+            expect(Validator.isValidIPv4CidrNotation('0.0.0.0/0')[0]).toBe(true);
+        });
     });
 
     describe('isValidPrefixValue', () => {

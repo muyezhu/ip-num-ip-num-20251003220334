@@ -189,7 +189,8 @@ class Validator {
         }
         let ip = cidrComponents[0];
         let range = cidrComponents[1];
-        if (isNaN(Number(range))) {
+        // Check if range is a valid integer (no decimals, no non-numeric characters)
+        if (!/^\d+$/.test(range)) {
             return [false, [Validator.invalidIPv4CidrNotationMessage]];
         }
         let [validIpv4, invalidIpv4Message] = Validator.isValidIPv4String(ip);

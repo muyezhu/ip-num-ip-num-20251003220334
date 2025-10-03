@@ -27,6 +27,27 @@ describe('IPv4CidrRange: ', () => {
         }).toThrowError(Error, errorMessage);
     });
 
+    // Test for GitHub issue #100
+    it('should throw exception when CIDR suffix contains decimal or non-numeric characters', () => {
+        // Test case from the issue
+        expect(() => {
+            IPv4CidrRange.fromCidr("192.168.10.0/.1");
+        }).toThrowError(Error, Validator.invalidIPv4CidrNotationMessage);
+
+        // Additional test cases
+        expect(() => {
+            IPv4CidrRange.fromCidr("192.168.10.0/1.5");
+        }).toThrowError(Error, Validator.invalidIPv4CidrNotationMessage);
+
+        expect(() => {
+            IPv4CidrRange.fromCidr("192.168.10.0/abc");
+        }).toThrowError(Error, Validator.invalidIPv4CidrNotationMessage);
+
+        expect(() => {
+            IPv4CidrRange.fromCidr("192.168.10.0/24a");
+        }).toThrowError(Error, Validator.invalidIPv4CidrNotationMessage);
+    });
+
 
     it('should return the first IPv4 number in range', () => {
         let ipv4CidrRange = new IPv4CidrRange(new IPv4("192.198.0.0"), new IPv4Prefix(24n));
