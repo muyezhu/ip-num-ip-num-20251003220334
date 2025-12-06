@@ -635,8 +635,21 @@ export class IPv4CidrRange extends AbstractIPRange<IPv4, IPv4Prefix> {
      * @param {IPv4CidrRange} otherRange the other IPv4 range
      * @returns {boolean} true if the other Ipv4 range is a subset. False otherwise.
      */
-    public contains(otherRange: IPv4CidrRange): boolean {
-        return super.contains(otherRange);
+    public contains(otherRange: IPv4CidrRange): boolean;
+    /**
+     * Indicates if the given IPv4 is contained within this IPv4 range
+     *
+     * @param {IPv4} ip the IPv4 address to check
+     * @returns {boolean} true if the IPv4 is contained within this range. False otherwise.
+     */
+    public contains(ip: IPv4): boolean;
+    public contains(ipOrRange: IPv4CidrRange | IPv4): boolean {
+        if (ipOrRange instanceof IPv4) {
+            const first = this.getFirst();
+            const last = this.getLast();
+            return first.isLessThanOrEquals(ipOrRange) && last.isGreaterThanOrEquals(ipOrRange);
+        }
+        return super.contains(ipOrRange);
     }
 
     /**
@@ -889,8 +902,21 @@ export class IPv6CidrRange extends AbstractIPRange<IPv6, IPv6Prefix> {
      * @param {IPv6CidrRange} otherRange the other IPv6 range
      * @returns {boolean} true if the other Ipv6 range is a subset. False otherwise.
      */
-    public contains(otherRange: IPv6CidrRange): boolean {
-        return super.contains(otherRange);
+    public contains(otherRange: IPv6CidrRange): boolean;
+    /**
+     * Indicates if the given IPv6 is contained within this IPv6 range
+     *
+     * @param {IPv6} ip the IPv6 address to check
+     * @returns {boolean} true if the IPv6 is contained within this range. False otherwise.
+     */
+    public contains(ip: IPv6): boolean;
+    public contains(ipOrRange: IPv6CidrRange | IPv6): boolean {
+        if (ipOrRange instanceof IPv6) {
+            const first = this.getFirst();
+            const last = this.getLast();
+            return first.isLessThanOrEquals(ipOrRange) && last.isGreaterThanOrEquals(ipOrRange);
+        }
+        return super.contains(ipOrRange);
     }
 
     /**

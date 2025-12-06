@@ -296,5 +296,39 @@ describe('IPv4CidrRange: ', () => {
         let secondRange = IPv4CidrRange.fromCidr("10.0.2.0/24");
         expect(firstRange.isCidrMergeable(secondRange)).toBe(false);
         expect(secondRange.isCidrMergeable(firstRange)).toBe(false);
-    })
+    });
+
+    // Tests for GitHub issue #97 - contains method with single IPv4
+    it('should return true when checking if IPv4 is within the range', () => {
+        const ip = new IPv4('192.168.1.100');
+        const range = IPv4CidrRange.fromCidr('192.168.1.0/24');
+        expect(range.contains(ip)).toBe(true);
+    });
+
+    it('should return false when checking if IPv4 is outside the range', () => {
+        const ip = new IPv4('192.168.2.100');
+        const range = IPv4CidrRange.fromCidr('192.168.1.0/24');
+        expect(range.contains(ip)).toBe(false);
+    });
+
+    it('should return true when IPv4 is the first address in the range', () => {
+        const range = IPv4CidrRange.fromCidr('10.0.0.0/8');
+        const firstIp = range.getFirst();
+        expect(range.contains(firstIp)).toBe(true);
+    });
+
+    it('should return true when IPv4 is the last address in the range', () => {
+        const range = IPv4CidrRange.fromCidr('10.0.0.0/8');
+        const lastIp = range.getLast();
+        expect(range.contains(lastIp)).toBe(true);
+    });
+
+    it('should work with single IP range (/32)', () => {
+        const singleIp = new IPv4('192.168.1.1');
+        const range = IPv4CidrRange.fromCidr('192.168.1.1/32');
+        expect(range.contains(singleIp)).toBe(true);
+        
+        const differentIp = new IPv4('192.168.1.2');
+        expect(range.contains(differentIp)).toBe(false);
+    });
 });
